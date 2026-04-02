@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#10b981">
+    <title>Study Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-light: #34d399;
+            --secondary: #065f46;
+            --accent: #84cc16;
+            --bg: #f0fdf4;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #d1fae5;
+            --shadow: rgba(16, 185, 129, 0.15);
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --status-bar: #065f46;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px;
+            padding-top: 110px;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 44px;
+            background: var(--status-bar);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-time {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* App Header */
+        .app-header {
+            position: fixed;
+            top: 44px;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .app-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .menu-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.2s;
+            padding: 8px;
+        }
+
+        .menu-btn:active {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(0.95);
+        }
+
+        .menu-btn span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: white;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .menu-btn.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .menu-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-btn.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        .app-title {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .app-header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+
+        .header-btn:active {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(0.95);
+        }
+
+        /* Side Menu Drawer */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .menu-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .menu-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            background: white;
+            z-index: 1000;
+            transform: translateX(-100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .menu-drawer.active {
+            transform: translateX(0);
+        }
+
+        .menu-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 30px 20px;
+            color: white;
+        }
+
+        .menu-avatar {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .menu-user-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .menu-user-email {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .menu-items {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 1rem;
+            color: var(--text);
+        }
+
+        .menu-item:active {
+            background: var(--bg);
+        }
+
+        .menu-item.active {
+            background: var(--bg);
+            color: var(--primary);
+            border-right: 3px solid var(--primary);
+        }
+
+        .menu-item-icon {
+            font-size: 1.4rem;
+            width: 30px;
+            text-align: center;
+        }
+
+        .menu-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .menu-version {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 15px 10px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 2px 10px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .stat-card .number {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+        }
+
+        .stat-card .label {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 0 5px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:active {
+            background: var(--primary-dark);
+            transform: scale(0.96);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            border-radius: 8px;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-secondary {
+            background: var(--text-light);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px var(--shadow);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--primary);
+        }
+
+        .card.urgent::before {
+            background: var(--warning);
+        }
+
+        .card.overdue::before {
+            background: var(--danger);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .card-subject {
+            font-size: 0.75rem;
+            color: var(--primary);
+            background: var(--bg);
+            padding: 3px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .card-date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .countdown {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .countdown.urgent {
+            background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%);
+        }
+
+        .countdown.overdue {
+            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        /* Progress */
+        .progress-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 2px 10px var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .progress-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        .progress-value {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: var(--bg);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            z-index: 99;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .fab:active {
+            transform: scale(0.9);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .fab-menu {
+            position: fixed;
+            bottom: 155px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 98;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s;
+        }
+
+        .fab-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .fab-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .fab-item-label {
+            background: var(--text);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .fab-item-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: none;
+            box-shadow: 0 2px 10px var(--shadow);
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .fab-item-btn:active {
+            transform: scale(0.9);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 20px;
+            box-shadow: 0 -4px 20px var(--shadow);
+            border-top: 1px solid var(--border);
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--text-light);
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item:active {
+            transform: scale(0.9);
+        }
+
+        .nav-icon {
+            font-size: 1.4rem;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: translateY(-2px);
+        }
+
+        .nav-label {
+            font-size: 0.65rem;
+            font-weight: 500;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--card-bg);
+            z-index: 10;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .modal-close:active {
+            background: var(--bg);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            background: var(--card-bg);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--shadow);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            padding-bottom: 20px;
+        }
+
+        .form-actions .btn {
+            flex: 1;
+            padding: 14px;
+            font-size: 1rem;
+        }
+
+        /* Quick Actions Sheet */
+        .quick-actions-sheet {
+            padding: 10px 0 30px;
+        }
+
+        .quick-actions-title {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 15px;
+            border: none;
+            background: var(--bg);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-action-btn:active {
+            transform: scale(0.95);
+            background: var(--border);
+        }
+
+        .quick-action-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .quick-action-icon.exam {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        }
+
+        .quick-action-icon.session {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        }
+
+        .quick-action-icon.subject {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        }
+
+        .quick-action-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* Checkbox */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .checkbox.checked {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Page transitions */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Session Card */
+        .session-card {
+            background: linear-gradient(135deg, var(--card-bg) 0%, var(--bg) 100%);
+        }
+
+        .session-time {
+            font-size: 0.85rem;
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        /* Pull to refresh indicator */
+        .pull-indicator {
+            text-align: center;
+            padding: 15px;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .pull-indicator.visible {
+            display: block;
+        }
+
+        .pull-indicator-spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 3000;
+            opacity: 0;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* iOS safe area support */
+        @supports (padding-top: env(safe-area-inset-top)) {
+            .status-bar {
+                height: calc(44px + env(safe-area-inset-top));
+                padding-top: env(safe-area-inset-top);
+            }
+
+            .app-header {
+                top: calc(44px + env(safe-area-inset-top));
+            }
+
+            body {
+                padding-top: calc(110px + env(safe-area-inset-top));
+            }
+
+            .bottom-nav {
+                padding-bottom: calc(20px + env(safe-area-inset-bottom));
+            }
+
+            .fab {
+                bottom: calc(90px + env(safe-area-inset-bottom));
+            }
+
+            .fab-menu {
+                bottom: calc(155px + env(safe-area-inset-bottom));
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 380px) {
+            .stats-grid {
+                gap: 8px;
+            }
+
+            .stat-card {
+                padding: 12px 8px;
+            }
+
+            .stat-card .number {
+                font-size: 1.4rem;
+            }
+
+            .stat-card .label {
+                font-size: 0.65rem;
+            }
+
+            .quick-actions-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <span class="status-time" id="status-time">9:41</span>
+        <div class="status-icons">
+            <span>📶</span>
+            <span>📡</span>
+            <span>🔋</span>
+        </div>
+    </div>
+
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="app-header-left">
+            <button class="menu-btn" id="menu-btn" onclick="toggleMenu()">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <span class="app-title" id="page-title">Study Planner</span>
+        </div>
+        <div class="app-header-right">
+            <button class="header-btn" onclick="showNotifications()">🔔</button>
+        </div>
+    </header>
+
+    <!-- Menu Overlay -->
+    <div class="menu-overlay" id="menu-overlay" onclick="toggleMenu()"></div>
+
+    <!-- Side Menu Drawer -->
+    <nav class="menu-drawer" id="menu-drawer">
+        <div class="menu-header">
+            <div class="menu-avatar">👨‍🎓</div>
+            <div class="menu-user-name">Student</div>
+            <div class="menu-user-email">Track your progress</div>
+        </div>
+        <div class="menu-items">
+            <button class="menu-item active" onclick="showPageFromMenu('dashboard')">
+                <span class="menu-item-icon">🏠</span>
+                <span>Dashboard</span>
+            </button>
+            <button class="menu-item" onclick="showPageFromMenu('schedule')">
+                <span class="menu-item-icon">📅</span>
+                <span>Study Schedule</span>
+            </button>
+            <button class="menu-item" onclick="showPageFromMenu('subjects')">
+                <span class="menu-item-icon">📚</span>
+                <span>My Subjects</span>
+            </button>
+            <button class="menu-item" onclick="showProgress()">
+                <span class="menu-item-icon">📊</span>
+                <span>Progress Report</span>
+            </button>
+            <button class="menu-item" onclick="showSettings()">
+                <span class="menu-item-icon">⚙️</span>
+                <span>Settings</span>
+            </button>
+        </div>
+        <div class="menu-footer">
+            <div class="menu-version">Study Planner v1.0</div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Pull to Refresh Indicator -->
+        <div class="pull-indicator" id="pull-indicator">
+            <span class="pull-indicator-spinner"></span>
+            Updating...
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page active">
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="number" id="total-exams">0</span>
+                    <span class="label">Exams</span>
+                </div>
+                <div class="stat-card">
+                    <span class="number" id="upcoming-exams">0</span>
+                    <span class="label">Upcoming</span>
+                </div>
+                <div class="stat-card">
+                    <span class="number" id="study-sessions">0</span>
+                    <span class="label">Sessions</span>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="progress-section">
+                <div class="progress-header">
+                    <span class="progress-title">Study Progress</span>
+                    <span class="progress-value" id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Upcoming Exams -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>📝</span>
+                        Upcoming Exams
+                    </h2>
+                </div>
+                <div id="exams-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>No exams added yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Study Schedule Page -->
+        <div id="schedule-page" class="page">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>📅</span>
+                        Today's Schedule
+                    </h2>
+                </div>
+                <div id="sessions-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📖</div>
+                        <p>No study sessions today</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subjects Page -->
+        <div id="subjects-page" class="page">
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <span>📚</span>
+                        My Subjects
+                    </h2>
+                </div>
+                <div id="subjects-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📚</div>
+                        <p>No subjects added yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" id="fab" onclick="toggleFabMenu()">+</button>
+
+    <!-- FAB Menu -->
+    <div class="fab-menu" id="fab-menu">
+        <div class="fab-item">
+            <span class="fab-item-label">Add Subject</span>
+            <button class="fab-item-btn" onclick="openSubjectModal()">📚</button>
+        </div>
+        <div class="fab-item">
+            <span class="fab-item-label">Add Session</span>
+            <button class="fab-item-btn" onclick="openSessionModal()">📅</button>
+        </div>
+        <div class="fab-item">
+            <span class="fab-item-label">Add Exam</span>
+            <button class="fab-item-btn" onclick="openExamModal()">📝</button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="showPage('dashboard')">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Home</span>
+        </button>
+        <button class="nav-item" onclick="showPage('schedule')">
+            <span class="nav-icon">📅</span>
+            <span class="nav-label">Schedule</span>
+        </button>
+        <button class="nav-item" onclick="showPage('subjects')">
+            <span class="nav-icon">📚</span>
+            <span class="nav-label">Subjects</span>
+        </button>
+    </nav>
+
+    <!-- Quick Actions Modal -->
+    <div class="modal-overlay" id="quick-actions-modal">
+        <div class="modal">
+            <div class="quick-actions-sheet">
+                <div class="quick-actions-title">Quick Add</div>
+                <div class="quick-actions-grid">
+                    <button class="quick-action-btn" onclick="openExamModal(); closeModal('quick-actions-modal');">
+                        <div class="quick-action-icon exam">📝</div>
+                        <span class="quick-action-label">Exam</span>
+                    </button>
+                    <button class="quick-action-btn" onclick="openSessionModal(); closeModal('quick-actions-modal');">
+                        <div class="quick-action-icon session">📅</div>
+                        <span class="quick-action-label">Session</span>
+                    </button>
+                    <button class="quick-action-btn" onclick="openSubjectModal(); closeModal('quick-actions-modal');">
+                        <div class="quick-action-icon subject">📚</div>
+                        <span class="quick-action-label">Subject</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exam Modal -->
+    <div class="modal-overlay" id="exam-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Exam</h3>
+                <button class="modal-close" onclick="closeModal('exam-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="exam-form">
+                    <div class="form-group">
+                        <label class="form-label">Exam Title</label>
+                        <input type="text" class="form-input" id="exam-title" placeholder="e.g., Mathematics Final"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <select class="form-select" id="exam-subject" required>
+                            <option value="">Select Subject</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Exam Date & Time</label>
+                        <input type="datetime-local" class="form-input" id="exam-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes (Optional)</label>
+                        <textarea class="form-textarea" id="exam-notes"
+                            placeholder="Any additional notes..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="closeModal('exam-modal')">Cancel</button>
+                        <button type="submit" class="btn">Save Exam</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Study Session Modal -->
+    <div class="modal-overlay" id="session-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Study Session</h3>
+                <button class="modal-close" onclick="closeModal('session-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="session-form">
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <select class="form-select" id="session-subject" required>
+                            <option value="">Select Subject</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Topic</label>
+                        <input type="text" class="form-input" id="session-topic" placeholder="e.g., Calculus Chapter 3"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" id="session-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time</label>
+                        <input type="time" class="form-input" id="session-time" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Duration (minutes)</label>
+                        <input type="number" class="form-input" id="session-duration" placeholder="60" min="15"
+                            max="480" value="60">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="closeModal('session-modal')">Cancel</button>
+                        <button type="submit" class="btn">Save Session</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Modal -->
+    <div class="modal-overlay" id="subject-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Subject</h3>
+                <button class="modal-close" onclick="closeModal('subject-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="subject-form">
+                    <div class="form-group">
+                        <label class="form-label">Subject Name</label>
+                        <input type="text" class="form-input" id="subject-name" placeholder="e.g., Mathematics"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Color Code</label>
+                        <select class="form-select" id="subject-color">
+                            <option value="emerald">Emerald Green</option>
+                            <option value="blue">Blue</option>
+                            <option value="purple">Purple</option>
+                            <option value="orange">Orange</option>
+                            <option value="pink">Pink</option>
+                            <option value="cyan">Cyan</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="closeModal('subject-modal')">Cancel</button>
+                        <button type="submit" class="btn">Add Subject</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Data Management
+        const DB_KEYS = {
+            EXAMS: 'studyPlanner_exams',
+            SESSIONS: 'studyPlanner_sessions',
+            SUBJECTS: 'studyPlanner_subjects'
+        };
+
+        // Default subjects
+        const defaultSubjects = [
+            { id: '1', name: 'Mathematics', color: 'emerald' },
+            { id: '2', name: 'Physics', color: 'blue' },
+            { id: '3', name: 'Chemistry', color: 'purple' },
+            { id: '4', name: 'Biology', color: 'green' }
+        ];
+
+        // Initialize data
+        function initData() {
+            if (!localStorage.getItem(DB_KEYS.SUBJECTS)) {
+                localStorage.setItem(DB_KEYS.SUBJECTS, JSON.stringify(defaultSubjects));
+            }
+        }
+
+        // Get data from localStorage
+        function getData(key) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : [];
+        }
+
+        // Save data to localStorage
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // Generate unique ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Calculate countdown
+        function getCountdown(dateString) {
+            const examDate = new Date(dateString);
+            const now = new Date();
+            const diff = examDate - now;
+
+            if (diff < 0) {
+                return { text: 'Overdue', class: 'overdue' };
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+            if (days === 0) {
+                return { text: `${hours}h left`, class: 'urgent' };
+            }
+
+            if (days <= 3) {
+                return { text: `${days}d ${hours}h left`, class: 'urgent' };
+            }
+
+            return { text: `${days} days left`, class: '' };
+        }
+
+        // Get subject name
+        function getSubjectName(subjectId) {
+            const subjects = getData(DB_KEYS.SUBJECTS);
+            const subject = subjects.find(s => s.id === subjectId);
+            return subject ? subject.name : 'Unknown';
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // Update status bar time
+        function updateStatusTime() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('status-time').textContent = `${hours}:${minutes}`;
+        }
+
+        // Update subject selects
+        function updateSubjectSelects() {
+            const subjects = getData(DB_KEYS.SUBJECTS);
+            const selects = document.querySelectorAll('#exam-subject, #session-subject');
+
+            selects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">Select Subject</option>';
+                subjects.forEach(subject => {
+                    select.innerHTML += `<option value="${subject.id}">${subject.name}</option>`;
+                });
+                select.value = currentValue;
+            });
+        }
+
+        // Render functions
+        function renderExams() {
+            const exams = getData(DB_KEYS.EXAMS);
+            const container = document.getElementById('exams-list');
+
+            exams.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            if (exams.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>No exams added yet</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = exams.map(exam => {
+                    const countdown = getCountdown(exam.date);
+                    const subjectName = getSubjectName(exam.subject);
+                    return `
+                        <div class="card ${countdown.class}">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">${exam.title}</div>
+                                    <span class="card-subject">${subjectName}</span>
+                                </div>
+                            </div>
+                            <div class="card-date">
+                                📅 ${formatDate(exam.date)}
+                            </div>
+                            <div class="countdown ${countdown.class}">
+                                ⏰ ${countdown.text}
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-small btn-danger" onclick="deleteExam('${exam.id}')">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updateStats();
+        }
+
+        function renderSessions() {
+            const sessions = getData(DB_KEYS.SESSIONS);
+            const container = document.getElementById('sessions-list');
+            const today = new Date().toISOString().split('T')[0];
+
+            // Filter for today's sessions
+            const todaysSessions = sessions.filter(s => s.date === today);
+            todaysSessions.sort((a, b) => a.time.localeCompare(b.time));
+
+            if (todaysSessions.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📖</div>
+                        <p>No study sessions today</p>
+                        <button class="btn" style="margin-top: 15px;" onclick="openSessionModal()">Add Session</button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = todaysSessions.map(session => {
+                    const subjectName = getSubjectName(session.subject);
+                    const isCompleted = session.completed;
+
+                    return `
+                        <div class="card session-card">
+                            <div class="card-header">
+                                <div>
+                                    <div class="card-title">${session.topic}</div>
+                                    <span class="card-subject">${subjectName}</span>
+                                </div>
+                            </div>
+                            <div class="session-time">
+                                🕐 ${session.time} | ⏱️ ${session.duration} min
+                            </div>
+                            <div class="checkbox-wrapper">
+                                <div class="checkbox ${isCompleted ? 'checked' : ''}" onclick="toggleSession('${session.id}')">
+                                    ${isCompleted ? '✓' : ''}
+                                </div>
+                                <span>${isCompleted ? 'Completed' : 'Mark as complete'}</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-small btn-danger" onclick="deleteSession('${session.id}')">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            updateStats();
+        }
+
+        function renderSubjects() {
+            const subjects = getData(DB_KEYS.SUBJECTS);
+            const container = document.getElementById('subjects-list');
+
+            if (subjects.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📚</div>
+                        <p>No subjects added yet</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = subjects.map(subject => `
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">${subject.name}</div>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-small btn-danger" onclick="deleteSubject('${subject.id}')">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updateSubjectSelects();
+        }
+
+        function updateStats() {
+            const exams = getData(DB_KEYS.EXAMS);
+            const sessions = getData(DB_KEYS.SESSIONS);
+
+            const now = new Date();
+            const upcomingExams = exams.filter(e => new Date(e.date) > now).length;
+            const completedSessions = sessions.filter(s => s.completed).length;
+
+            document.getElementById('total-exams').textContent = exams.length;
+            document.getElementById('upcoming-exams').textContent = upcomingExams;
+            document.getElementById('study-sessions').textContent = sessions.length;
+
+            const totalSessions = sessions.length;
+            const progress = totalSessions > 0 ? Math.round((completedSessions / totalSessions) * 100) : 0;
+            document.getElementById('progress-percent').textContent = progress + '%';
+            document.getElementById('progress-bar').style.width = progress + '%';
+        }
+
+        // Menu functions
+        function toggleMenu() {
+            const menuBtn = document.getElementById('menu-btn');
+            const menuDrawer = document.getElementById('menu-drawer');
+            const menuOverlay = document.getElementById('menu-overlay');
+
+            menuBtn.classList.toggle('active');
+            menuDrawer.classList.toggle('active');
+            menuOverlay.classList.toggle('active');
+        }
+
+        function showPageFromMenu(page) {
+            toggleMenu();
+            showPage(page);
+        }
+
+        // FAB functions
+        function toggleFabMenu() {
+            const fab = document.getElementById('fab');
+            const fabMenu = document.getElementById('fab-menu');
+
+            fabMenu.classList.toggle('active');
+            fab.style.transform = fabMenu.classList.contains('active') ? 'rotate(45deg)' : 'rotate(0)';
+        }
+
+        // Modal functions
+        function openExamModal() {
+            document.getElementById('exam-form').reset();
+            closeFabMenu();
+            document.getElementById('exam-modal').classList.add('active');
+        }
+
+        function openSessionModal() {
+            document.getElementById('session-form').reset();
+            document.getElementById('session-date').valueAsDate = new Date();
+            closeFabMenu();
+            document.getElementById('session-modal').classList.add('active');
+        }
+
+        function openSubjectModal() {
+            document.getElementById('subject-form').reset();
+            closeFabMenu();
+            document.getElementById('subject-modal').classList.add('active');
+        }
+
+        function closeFabMenu() {
+            const fab = document.getElementById('fab');
+            const fabMenu = document.getElementById('fab-menu');
+            fabMenu.classList.remove('active');
+            fab.style.transform = 'rotate(0)';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // CRUD Operations
+        function addExam(e) {
+            e.preventDefault();
+
+            const exam = {
+                id: generateId(),
+                title: document.getElementById('exam-title').value,
+                subject: document.getElementById('exam-subject').value,
+                date: document.getElementById('exam-date').value,
+                notes: document.getElementById('exam-notes').value
+            };
+
+            const exams = getData(DB_KEYS.EXAMS);
+            exams.push(exam);
+            saveData(DB_KEYS.EXAMS, exams);
+
+            closeModal('exam-modal');
+            renderExams();
+            showToast('Exam added successfully!');
+        }
+
+        function deleteExam(id) {
+            if (confirm('Are you sure you want to delete this exam?')) {
+                const exams = getData(DB_KEYS.EXAMS).filter(e => e.id !== id);
+                saveData(DB_KEYS.EXAMS, exams);
+                renderExams();
+                showToast('Exam deleted');
+            }
+        }
+
+        function addSession(e) {
+            e.preventDefault();
+
+            const session = {
+                id: generateId(),
+                subject: document.getElementById('session-subject').value,
+                topic: document.getElementById('session-topic').value,
+                date: document.getElementById('session-date').value,
+                time: document.getElementById('session-time').value,
+                duration: document.getElementById('session-duration').value,
+                completed: false
+            };
+
+            const sessions = getData(DB_KEYS.SESSIONS);
+            sessions.push(session);
+            saveData(DB_KEYS.SESSIONS, sessions);
+
+            closeModal('session-modal');
+            renderSessions();
+            showToast('Study session added!');
+        }
+
+        function toggleSession(id) {
+            const sessions = getData(DB_KEYS.SESSIONS);
+            const session = sessions.find(s => s.id === id);
+            if (session) {
+                session.completed = !session.completed;
+                saveData(DB_KEYS.SESSIONS, sessions);
+                renderSessions();
+                showToast(session.completed ? 'Session completed!' : 'Session marked incomplete');
+            }
+        }
+
+        function deleteSession(id) {
+            if (confirm('Are you sure you want to delete this session?')) {
+                const sessions = getData(DB_KEYS.SESSIONS).filter(s => s.id !== id);
+                saveData(DB_KEYS.SESSIONS, sessions);
+                renderSessions();
+                showToast('Session deleted');
+            }
+        }
+
+        function addSubject(e) {
+            e.preventDefault();
+
+            const subject = {
+                id: generateId(),
+                name: document.getElementById('subject-name').value,
+                color: document.getElementById('subject-color').value
+            };
+
+            const subjects = getData(DB_KEYS.SUBJECTS);
+            subjects.push(subject);
+            saveData(DB_KEYS.SUBJECTS, subjects);
+
+            closeModal('subject-modal');
+            renderSubjects();
+            showToast('Subject added!');
+        }
+
+        function deleteSubject(id) {
+            if (confirm('Are you sure you want to delete this subject?')) {
+                const subjects = getData(DB_KEYS.SUBJECTS).filter(s => s.id !== id);
+                saveData(DB_KEYS.SUBJECTS, subjects);
+                renderSubjects();
+                showToast('Subject deleted');
+            }
+        }
+
+        // Navigation
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(page + '-page').classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+
+            const navIndex = ['dashboard', 'schedule', 'subjects'].indexOf(page);
+            if (navIndex >= 0) {
+                document.querySelectorAll('.nav-item')[navIndex].classList.add('active');
+                document.querySelectorAll('.menu-item')[navIndex].classList.add('active');
+            }
+
+            const titles = {
+                dashboard: 'Study Planner',
+                schedule: 'Schedule',
+                subjects: 'Subjects'
+            };
+            document.getElementById('page-title').textContent = titles[page];
+
+            if (page === 'dashboard') renderExams();
+            if (page === 'schedule') renderSessions();
+            if (page === 'subjects') renderSubjects();
+        }
+
+        // Menu placeholder functions
+        function showNotifications() {
+            showToast('No new notifications');
+        }
+
+        function showProgress() {
+            toggleMenu();
+            showToast('Progress report feature coming soon!');
+        }
+
+        function showSettings() {
+            toggleMenu();
+            showToast('Settings feature coming soon!');
+        }
+
+        // Pull to refresh simulation
+        let touchStartY = 0;
+        let pullDistance = 0;
+        const pullThreshold = 80;
+
+        document.addEventListener('touchstart', (e) => {
+            if (window.scrollY === 0) {
+                touchStartY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+            if (window.scrollY === 0 && touchStartY > 0) {
+                pullDistance = e.touches[0].clientY - touchStartY;
+                if (pullDistance > pullThreshold) {
+                    document.getElementById('pull-indicator').classList.add('visible');
+                }
+            }
+        }, { passive: true });
+
+        document.addEventListener('touchend', () => {
+            if (pullDistance > pullThreshold) {
+                showToast('Refreshing...');
+                renderExams();
+                renderSessions();
+                renderSubjects();
+            }
+            pullDistance = 0;
+            touchStartY = 0;
+            document.getElementById('pull-indicator').classList.remove('visible');
+        });
+
+        // Event Listeners
+        document.getElementById('exam-form').addEventListener('submit', addExam);
+        document.getElementById('session-form').addEventListener('submit', addSession);
+        document.getElementById('subject-form').addEventListener('submit', addSubject);
+
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // Close FAB menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.fab') && !e.target.closest('.fab-menu')) {
+                closeFabMenu();
+            }
+        });
+
+        // Initialize
+        initData();
+        updateSubjectSelects();
+        renderExams();
+        renderSessions();
+        renderSubjects();
+        updateStatusTime();
+        setInterval(updateStatusTime, 60000);
+    </script>
+</body>
+
+</html>
